@@ -1,26 +1,22 @@
-/*global app, Router */
+/*global app */
 
-(function (app, Router) {
+(function (app) {
 
     'use strict';
 
-    var router = new Router();
+    var validVisibilities = ['all', 'active', 'completed'];
 
-    ['all', 'active', 'completed'].forEach(function (visibility) {
-        router.on(visibility, function () {
-            // a trick way to update property defined in Vue.js 3 component
-            // reference: https://stackoverflow.com/questions/68632488/how-do-i-access-vue-instance-inside-a-js-file-in-vue3 & https://jsfiddle.net/9hc6rza2/
+    function onHashChange() {
+        var visibility = window.location.hash.replace(/^#\/?/, '');
+        if (validVisibilities.indexOf(visibility) !== -1) {
             app._instance.ctx.$data.visibility = visibility;
-        });
-    });
-
-    router.configure({
-        notfound: function () {
+        } else {
             window.location.hash = '';
             app._instance.ctx.$data.visibility = 'all';
         }
-    });
+    }
 
-    router.init();
+    window.addEventListener('hashchange', onHashChange);
+    onHashChange();
 
-})(app, Router);
+})(app);
